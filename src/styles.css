@@ -1735,3 +1735,38 @@ input[type='range'] {
     padding-bottom: 14px;
   }
 }
+
+/* soft validation */
+.field-warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+.field.has-warning .field-box {
+  border-color: var(--warn);
+}
+.shortcut-tip {
+  font-size: 12px;
+  margin: 0;
+  text-align: center;
+}
+@media (max-width: 899px) {
+  .shortcut-tip {
+    display: none;
+  }
+}
+/* mobile verdict strip is a button now */
+button.mobile-verdict {
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+button.mobile-verdict .mv-decision {
+  white-space: nowrap;
+}
+.decision-check {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--warn);
+}

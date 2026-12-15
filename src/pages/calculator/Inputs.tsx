@@ -2,8 +2,9 @@ import type { LoadResult } from '../../engine/calculate';
 import { EXPENSE_CATEGORIES, MANUAL_RISKS, AUTO_RISK_LABELS, newId } from '../../engine/defaults';
 import type { AutoRiskKey, HoursInput, LoadInput, LoadStatus } from '../../engine/types';
 import { Accordion, Check, NumberField, Segmented, SelectField, TextField } from '../../ui/components';
-import { cents, hours, miles, money, rate3 } from '../../ui/format';
+import { cents, hours, miles, money, rate, rate3 } from '../../ui/format';
 import { useStore } from '../../state/store';
+import { quickWarnings } from '../../ui/validation';
 
 type Setter = (fn: (d: LoadInput) => LoadInput) => void;
 
@@ -29,6 +30,12 @@ export function QuickInputs({ load, r, brokers }: { load: LoadInput; r: LoadResu
   const grossValue = totalMode ? load.revenue.totalGross : load.revenue.brokerRate;
   const autoHours = load.hours.mode === 'auto';
   const detailed = load.hours.mode === 'detailed';
+  const warn = quickWarnings(load, r.revenue.gross);
+  const rpmHint =
+    r.revenue.gross > 0 && load.loadedMiles > 0
+      ? `${rate(r.revenue.gross / load.loadedMiles)}/mi loaded${r.miles.total > load.loadedMiles ? ` · ${rate(r.revenue.gross / r.miles.total)}/mi all miles` : ''}`
+      : undefined;
+  const accessorialHint = !totalMode && r.revenue.accessorials > 0 ? `+ ${money(r.revenue.accessorials)} accessorials = ${money(r.revenue.gross)}` : undefined;
 
   return (
     <div className="quick">
@@ -44,7 +51,8 @@ export function QuickInputs({ load, r, brokers }: { load: LoadInput; r: LoadResu
         prefix="$"
         value={grossValue}
         onChange={(v) => (totalMode ? s.rev({ totalGross: v ?? 0 }) : s.rev({ brokerRate: v ?? 0 }))}
-        hint={!totalMode && r.revenue.accessorials > 0 ? `+ ${money(r.revenue.accessorials)} accessorials = ${money(r.revenue.gross)}` : undefined}
+        hint={accessorialHint || rpmHint ? [accessorialHint, rpmHint].filter(Boolean).join(' · ') : undefined}
+        warning={warn.gross}
       />
       <div className="pair">
         <TextField label="Pickup city" value={load.pickupCity} onChange={(v) => s.set({ pickupCity: v })} placeholder="City" />
@@ -54,8 +62,16 @@ export function QuickInputs({ load, r, brokers }: { load: LoadInput; r: LoadResu
         <TextField label="Delivery city" value={load.deliveryCity} onChange={(v) => s.set({ deliveryCity: v })} placeholder="City" />
         <TextField label="ST" value={load.deliveryState} onChange={(v) => s.set({ deliveryState: v })} placeholder="ST" maxLength={2} upper />
       </div>
-      <NumberField big label="Loaded miles" value={load.loadedMiles} onChange={(v) => s.set({ loadedMiles: v ?? 0 })} integer />
-      <NumberField big label="Deadhead miles" value={load.deadheadMiles} onChange={(v) => s.set({ deadheadMiles: v ?? 0 })} integer />
+      <NumberField big label="Loaded miles" value={load.loadedMiles} onChange={(v) => s.set({ loadedMiles: v ?? 0 })} integer warning={warn.loadedMiles} />
+      <NumberField
+        big
+        label="Deadhead miles"
+        value={load.deadheadMiles}
+        onChange={(v) => s.set({ deadheadMiles: v ?? 0 })}
+        integer
+        hint="empty miles to pickup"
+        warning={warn.deadheadMiles}
+      />
       <div className="field computed">
         <span className="field-label">Total miles</span>
         <span className="computed-value">{miles(r.miles.total)}</span>
@@ -71,8 +87,15 @@ export function QuickInputs({ load, r, brokers }: { load: LoadInput; r: LoadResu
         onChange={(v) => s.hrs(v == null || v === 0 ? { mode: 'auto', total: 0 } : { mode: 'total', total: v })}
         hint={detailed ? 'from detailed breakdown' : autoHours ? 'auto: miles ÷ speed + stops' : undefined}
       />
-      <NumberField big label="Diesel" prefix="$" suffix="/gal" value={load.fuel.dieselPrice} onChange={(v) => s.fuel({ dieselPrice: v ?? 0 })} />
-      <NumberField big label="MPG (with trailer)" value={load.fuel.mpg} onChange={(v) => s.fuel({ mpg: v ?? 0, gallonsOverride: null })} />
+      <NumberField big label="Diesel" prefix="$" suffix="/gal" value={load.fuel.dieselPrice} onChange={(v) => s.fuel({ dieselPrice: v ?? 0 })} warning={warn.diesel} />
+      <NumberField
+        big
+        label="MPG (with trailer)"
+        value={load.fuel.mpg}
+        onChange={(v) => s.fuel({ mpg: v ?? 0, gallonsOverride: null })}
+        hint={r.fuel.fuelCost > 0 ? `fuel ≈ ${money(r.fuel.fuelCost)} for ${r.fuel.gallons.toFixed(0)} gal` : undefined}
+        warning={warn.mpg}
+      />
     </div>
   );
 }

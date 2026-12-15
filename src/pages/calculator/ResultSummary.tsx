@@ -26,7 +26,7 @@ export function ScoreRing({ score, tone, size = 92 }: { score: number | null; to
   );
 }
 
-export function DecisionBanner({ r }: { r: LoadResult }) {
+export function DecisionBanner({ r, missing = [], suspectFields = 0 }: { r: LoadResult; missing?: string[]; suspectFields?: number }) {
   const d = r.decision.decision;
   const tone = decisionTone(d);
   const sTone = scoreTone(r.score?.tone);
@@ -43,7 +43,12 @@ export function DecisionBanner({ r }: { r: LoadResult }) {
             'Waiting for input'
           )}
         </div>
-        <div className="decision-headline">{r.decision.headline}</div>
+        <div className="decision-headline">{!d && missing.length ? `Fill in ${missing.join(' and ')} to see a decision.` : r.decision.headline}</div>
+        {suspectFields > 0 && (
+          <div className="decision-check" role="status">
+            ⚠ Check {suspectFields === 1 ? 'the highlighted field' : `${suspectFields} highlighted fields`} before trusting this
+          </div>
+        )}
         {r.score && (
           <div className={`score-label tone-${sTone}`}>
             <span aria-hidden="true">{SCORE_ICON[r.score.tone]}</span> {r.score.label}
