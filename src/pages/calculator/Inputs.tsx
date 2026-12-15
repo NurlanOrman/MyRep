@@ -21,6 +21,8 @@ function useSetters(update: Setter) {
   };
 }
 
+const WEIGHT_PRESETS = [0, 5000, 10000, 15000];
+
 // ───────────────────────── Quick inputs (the 30-second form) ─────────────────────────
 
 export function QuickInputs({ load, r, brokers }: { load: LoadInput; r: LoadResult; brokers: string[] }) {
@@ -35,6 +37,11 @@ export function QuickInputs({ load, r, brokers }: { load: LoadInput; r: LoadResu
     r.revenue.gross > 0 && load.loadedMiles > 0
       ? `${rate(r.revenue.gross / load.loadedMiles)}/mi loaded${r.miles.total > load.loadedMiles ? ` · ${rate(r.revenue.gross / r.miles.total)}/mi all miles` : ''}`
       : undefined;
+  const f = r.fuel;
+  const weightHint =
+    load.weightLbs > 0 && load.fuel.weightImpactPctPer1000Lbs > 0 && f.emptyMpg > 0
+      ? `≈ ${f.loadedMpg.toFixed(1)} MPG loaded (−${f.weightMpgLossPct.toFixed(0)}%) · ${f.emptyMpg.toFixed(1)} empty`
+      : 'heavier cargo → lower MPG on loaded miles';
   const accessorialHint = !totalMode && r.revenue.accessorials > 0 ? `+ ${money(r.revenue.accessorials)} accessorials = ${money(r.revenue.gross)}` : undefined;
 
   return (
@@ -90,12 +97,36 @@ export function QuickInputs({ load, r, brokers }: { load: LoadInput; r: LoadResu
       <NumberField big label="Diesel" prefix="$" suffix="/gal" value={load.fuel.dieselPrice} onChange={(v) => s.fuel({ dieselPrice: v ?? 0 })} warning={warn.diesel} />
       <NumberField
         big
-        label="MPG (with trailer)"
+        label="MPG, empty trailer"
         value={load.fuel.mpg}
         onChange={(v) => s.fuel({ mpg: v ?? 0, gallonsOverride: null })}
         hint={r.fuel.fuelCost > 0 ? `fuel ≈ ${money(r.fuel.fuelCost)} for ${r.fuel.gallons.toFixed(0)} gal` : undefined}
         warning={warn.mpg}
       />
+      <div className="span-all weight-quick">
+        <NumberField
+          big
+          label="Cargo weight"
+          suffix="lbs"
+          integer
+          value={load.weightLbs}
+          onChange={(v) => s.set({ weightLbs: v ?? 0 })}
+          hint={weightHint}
+        />
+        <div className="chips big-chips" role="group" aria-label="Quick cargo weight">
+          {WEIGHT_PRESETS.map((w) => (
+            <button
+              key={w}
+              type="button"
+              className={`chip ${load.weightLbs === w ? 'on' : ''}`}
+              aria-pressed={load.weightLbs === w}
+              onClick={() => s.set({ weightLbs: w })}
+            >
+              {w === 0 ? 'Empty' : `${w / 1000}k`}
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -180,7 +211,10 @@ export function AdvancedInputs({ load, r }: { load: LoadInput; r: LoadResult }) 
       <Accordion title="Fuel & DEF" summary={money(r.costs.fuel + r.costs.def)}>
         <div className="form-grid">
           <NumberField label="Diesel price" prefix="$" suffix="/gal" value={load.fuel.dieselPrice} onChange={(v) => s.fuel({ dieselPrice: v ?? 0 })} />
-          <NumberField label="MPG with trailer" value={load.fuel.mpg} onChange={(v) => s.fuel({ mpg: v ?? 0 })} />
+          <NumberField label="MPG with empty trailer" value={load.fuel.mpg} onChange={(v) => s.fuel({ mpg: v ?? 0 })}
+            hint={load.weightLbs > 0 ? `loaded ≈ ${r.fuel.loadedMpg.toFixed(2)} MPG at ${miles(load.weightLbs)} lbs` : undefined} />
+          <NumberField label="Extra fuel per 1,000 lbs cargo" suffix="%" value={load.fuel.weightImpactPctPer1000Lbs}
+            onChange={(v) => s.fuel({ weightImpactPctPer1000Lbs: v ?? 0 })} hint="≈2.5% for a RAM 3500 + gooseneck · 0 = off" />
           <NumberField label="MPG adjustment (this load)" suffix="%" allowNegative value={load.fuel.mpgAdjustmentPct}
             onChange={(v) => s.fuel({ mpgAdjustmentPct: v ?? 0 })} hint="e.g. −10 for heavy load / headwind" />
           <NumberField label="Gallons override" suffix="gal" nullable value={load.fuel.gallonsOverride}

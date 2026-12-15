@@ -44,7 +44,14 @@ export function grossRevenue(load: LoadInput): number {
 // ───────────────────────── Fuel ─────────────────────────
 
 export interface FuelResult {
+  /** Blended MPG over the whole trip (miles ÷ gallons). */
   effectiveMpg: number;
+  /** MPG with the empty trailer (deadhead) after the per-load adjustment. */
+  emptyMpg: number;
+  /** MPG on loaded miles, after the cargo-weight penalty. */
+  loadedMpg: number;
+  /** % MPG lost on loaded miles because of cargo weight (0 when weight model is off). */
+  weightMpgLossPct: number;
   calculatedGallons: number;
   gallons: number;
   isOverride: boolean;
@@ -64,10 +71,23 @@ export function effectiveMpg(mpg: number, adjustmentPct: number): number {
   return num(mpg) * (1 + signedNum(adjustmentPct) / 100);
 }
 
+/**
+ * MPG on loaded miles given cargo weight. Fuel per mile grows linearly with
+ * cargo: gal/mi = (1 / emptyMpg) × (1 + pctPer1000 / 100 × lbs / 1000).
+ */
+export function weightAdjustedMpg(emptyMpg: number, cargoLbs: number, pctPer1000Lbs: number): number {
+  const factor = 1 + (num(pctPer1000Lbs) / 100) * (num(cargoLbs) / 1000);
+  return num(emptyMpg) / factor;
+}
+
 export function calculateFuel(load: LoadInput, miles: number): FuelResult {
   const f = load.fuel;
-  const mpg = effectiveMpg(f.mpg, f.mpgAdjustmentPct);
-  const calculatedGallons = mpg > 0 ? miles / mpg : 0;
+  const emptyMpg = effectiveMpg(f.mpg, f.mpgAdjustmentPct);
+  const loadedMpg = weightAdjustedMpg(emptyMpg, load.weightLbs, f.weightImpactPctPer1000Lbs);
+  const loaded = Math.min(num(load.loadedMiles), miles);
+  const empty = Math.max(0, miles - loaded);
+  const calculatedGallons = emptyMpg > 0 && loadedMpg > 0 ? loaded / loadedMpg + empty / emptyMpg : 0;
+  const mpg = calculatedGallons > 0 ? miles / calculatedGallons : emptyMpg;
   const override = f.gallonsOverride != null && num(f.gallonsOverride) > 0;
   const gallons = override ? num(f.gallonsOverride) : calculatedGallons;
   const price = num(f.dieselPrice);
@@ -81,6 +101,9 @@ export function calculateFuel(load: LoadInput, miles: number): FuelResult {
   const tank = num(f.tankGallons);
   return {
     effectiveMpg: mpg,
+    emptyMpg,
+    loadedMpg,
+    weightMpgLossPct: emptyMpg > 0 ? (1 - loadedMpg / emptyMpg) * 100 : 0,
     calculatedGallons,
     gallons,
     isOverride: override,

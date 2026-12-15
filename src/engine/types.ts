@@ -188,6 +188,12 @@ export interface FuelInput {
   mpg: number;
   /** Load-specific MPG adjustment, % (e.g. -10 for a heavy load / headwind). */
   mpgAdjustmentPct: number;
+  /**
+   * Extra fuel burned on LOADED miles per 1,000 lbs of cargo, % of the
+   * empty-trailer burn. `mpg` is then read as "MPG pulling the empty trailer".
+   * 0 turns the weight model off. Has no effect while the load weight is 0.
+   */
+  weightImpactPctPer1000Lbs: number;
   /** If set (> 0), replaces calculated gallons. */
   gallonsOverride: number | null;
   /** Fuel in the tank at the start, gallons (cash-flow info only). */

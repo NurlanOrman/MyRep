@@ -6,6 +6,7 @@ import { money } from '../ui/format';
 import { missingForDecision, quickWarnings } from '../ui/validation';
 import { AdvancedInputs, QuickInputs } from './calculator/Inputs';
 import { DecisionBanner, DecisionNumbers, KeyMetrics, Warnings, decisionTone } from './calculator/ResultSummary';
+import { GlanceView } from './calculator/GlanceView';
 import { DeadheadCard, FuelCard, Negotiation, ProfitBreakdown, ScoreCard, TaxCard, TimeCard } from './calculator/Analysis';
 
 export function CalculatorPage() {
@@ -14,6 +15,7 @@ export function CalculatorPage() {
   const r = useMemo(() => calculateLoad(draft, settings), [draft, settings]);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [flash, setFlash] = useState('');
+  const [glance, setGlance] = useState(false);
   const brokers = useMemo(() => [...new Set(data.loads.map((l) => l.broker.trim()).filter(Boolean))].sort(), [data.loads]);
   const isExisting = data.loads.some((l) => l.id === draft.id);
 
@@ -69,9 +71,14 @@ export function CalculatorPage() {
           <h1>{isExisting ? 'Edit load' : 'New load'}</h1>
           <p className="muted">{isExisting ? (draftSaved ? 'All changes saved' : 'Unsaved changes') : 'Results update as you type'}</p>
         </div>
-        <button type="button" className="btn ghost" onClick={startNew}>
-          + New
-        </button>
+        <div className="head-actions">
+          <button type="button" className="btn big-view-btn" onClick={() => setGlance(true)}>
+            ⛶ Big view
+          </button>
+          <button type="button" className="btn ghost" onClick={startNew}>
+            + New
+          </button>
+        </div>
       </div>
 
       <section className="area-quick card" aria-label="Quick load input">
@@ -120,6 +127,8 @@ export function CalculatorPage() {
         <FuelCard r={r} load={draft} settings={settings} />
         <TaxCard r={r} />
       </section>
+
+      {glance && <GlanceView r={r} onClose={() => setGlance(false)} />}
 
       {/* Mobile: always-visible verdict while typing; tap to jump to the full result */}
       <button

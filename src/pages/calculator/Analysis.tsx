@@ -163,7 +163,8 @@ export function FuelCard({ r, load, settings }: { r: LoadResult; load: LoadInput
   return (
     <Card title="Fuel">
       <div className="mini-grid">
-        <div><span>Effective MPG</span><strong>{f.effectiveMpg.toFixed(2)}</strong></div>
+        <div><span>Effective MPG</span><strong>{f.effectiveMpg.toFixed(2)}</strong>
+          {f.weightMpgLossPct > 0 && <em>loaded {f.loadedMpg.toFixed(1)} · empty {f.emptyMpg.toFixed(1)}</em>}</div>
         <div><span>Gallons</span><strong>{f.gallons.toFixed(1)}</strong><em>{f.isOverride ? 'manual override' : 'miles ÷ MPG'}</em></div>
         <div><span>Fuel cost</span><strong>{money(r.costs.fuel)}</strong></div>
         <div><span>Fuel / mile</span><strong>{rate(f.costPerMile)}</strong></div>
