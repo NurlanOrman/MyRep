@@ -29,4 +29,5 @@ Key definitions:
 - **Operating profit** = Gross − (fuel, DEF, maintenance/tire reserves, tolls, trip expenses, factoring, allocated fixed costs)
 - **Economic profit** = Operating profit − your work hours × your target hourly rate
 - **Minimum acceptable rate** = all costs + your labor + target profit
+- **Fuel by cargo weight** (approximate): loaded miles burn ~2.5% more fuel per 1,000 lbs of cargo than with the empty trailer (tuned for a RAM 3500 + gooseneck; editable per load). Deadhead miles use the empty-trailer MPG.
 - Tax figures are an **estimate only — not tax advice**.

@@ -262,7 +262,7 @@ function Profiles() {
             Delete profile
           </button>
         )}
-        <span className="muted">Loaded MPG: <b>{profileLoadedMpg(p).toFixed(2)}</b></span>
+        <span className="muted">MPG with empty trailer: <b>{profileLoadedMpg(p).toFixed(2)}</b></span>
       </div>
 
       <h3>Truck</h3>
@@ -287,7 +287,7 @@ function Profiles() {
         <NumberField label="GVWR" suffix="lbs" value={p.trailer.gvwr} integer onChange={(v) => trailer({ gvwr: v ?? 0 })} />
         <NumberField label="Empty weight" suffix="lbs" value={p.trailer.emptyWeight} integer onChange={(v) => trailer({ emptyWeight: v ?? 0 })} />
         <NumberField label="Typical max payload" suffix="lbs" value={p.trailer.typicalPayload} integer onChange={(v) => trailer({ typicalPayload: v ?? 0 })} />
-        <NumberField label="MPG impact" suffix="%" value={p.trailer.mpgImpactPct} onChange={(v) => trailer({ mpgImpactPct: v ?? 0 })} hint="MPG drop when pulling" />
+        <NumberField label="MPG impact" suffix="%" value={p.trailer.mpgImpactPct} onChange={(v) => trailer({ mpgImpactPct: v ?? 0 })} hint="MPG drop pulling the EMPTY trailer (cargo weight is added per load)" />
         <NumberField label="Monthly payment" prefix="$" value={p.trailer.monthlyPayment} onChange={(v) => trailer({ monthlyPayment: v ?? 0 })} />
         <NumberField label="Insurance" prefix="$" suffix="/mo" value={p.trailer.monthlyInsurance} onChange={(v) => trailer({ monthlyInsurance: v ?? 0 })} />
         <NumberField label="Maintenance" prefix="$" suffix="/mi" value={p.trailer.maintenancePerMile} onChange={(v) => trailer({ maintenancePerMile: v ?? 0 })} />

@@ -16,6 +16,8 @@ interface NumberFieldProps {
   big?: boolean;
   readOnly?: boolean;
   integer?: boolean;
+  /** Soft validation message: shown in warning color, does not block input. */
+  warning?: string;
 }
 
 function parseNumber(s: string, allowNegative: boolean): number | null {
@@ -24,6 +26,17 @@ function parseNumber(s: string, allowNegative: boolean): number | null {
   const n = Number(cleaned);
   if (!Number.isFinite(n)) return null;
   return allowNegative ? n : Math.abs(n);
+}
+
+/** Enter in a field jumps to the next editable field (like Tab), so the form can be filled without touching the mouse. */
+export function focusNextField(from: HTMLElement) {
+  const fields = Array.from(document.querySelectorAll<HTMLElement>('input:not([readonly]):not([disabled]):not([type=checkbox]), select:not([disabled])')).filter(
+    (el) => el.offsetParent !== null,
+  );
+  const i = fields.indexOf(from);
+  const next = i >= 0 ? fields[i + 1] : undefined;
+  if (next) next.focus();
+  else from.blur();
 }
 
 function display(v: number | null): string {
@@ -44,6 +57,7 @@ export function NumberField({
   big = false,
   readOnly = false,
   integer = false,
+  warning,
 }: NumberFieldProps) {
   const id = useId();
   const [text, setText] = useState(value ? display(value) : '');
@@ -54,7 +68,7 @@ export function NumberField({
   }, [value, nullable]);
 
   return (
-    <div className={`field ${big ? 'field-big' : ''}`}>
+    <div className={`field ${big ? 'field-big' : ''} ${warning ? 'has-warning' : ''}`}>
       <label className="field-label" htmlFor={id}>
         {label}
       </label>
@@ -69,6 +83,14 @@ export function NumberField({
           value={text}
           placeholder={placeholder ?? '0'}
           readOnly={readOnly}
+          aria-invalid={warning ? true : undefined}
+          aria-describedby={warning || hint ? `${id}-hint` : undefined}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              focusNextField(e.currentTarget);
+            }
+          }}
           onFocus={(e) => {
             focused.current = true;
             e.currentTarget.select();
@@ -86,7 +108,17 @@ export function NumberField({
         />
         {suffix && <span className="affix">{suffix}</span>}
       </span>
-      {hint && <span className="field-hint">{hint}</span>}
+      {warning ? (
+        <span className="field-hint field-warn" id={`${id}-hint`} role="status">
+          ⚠ {warning}
+        </span>
+      ) : (
+        hint && (
+          <span className="field-hint" id={`${id}-hint`}>
+            {hint}
+          </span>
+        )
+      )}
     </div>
   );
 }
@@ -125,6 +157,13 @@ export function TextField({
           maxLength={maxLength}
           placeholder={placeholder}
           autoCapitalize={upper ? 'characters' : 'words'}
+          enterKeyHint="next"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && type === 'text') {
+              e.preventDefault();
+              focusNextField(e.currentTarget);
+            }
+          }}
           onChange={(e) => onChange(upper ? e.target.value.toUpperCase() : e.target.value)}
         />
       </span>

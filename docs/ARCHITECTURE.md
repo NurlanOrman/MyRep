@@ -102,8 +102,10 @@ All in `src/engine/calculate.ts`. Notation: `r2()` = round to cents.
 | Deadhead % | `Deadhead / Total miles × 100` |
 | Gross (itemized) | `Broker rate + FSC + Detention + Layover + Tarp + Stop-off + Other` |
 | Gross (one total) | the all-in number |
-| Effective MPG | `MPG × (1 + adjustment%/100)` (profile MPG = truck MPG × (1 − trailer impact%)) |
-| Gallons | `Total miles / Effective MPG` (or manual override) |
+| Empty MPG | `MPG × (1 + adjustment%/100)` — MPG pulling the empty trailer (profile MPG = truck MPG × (1 − trailer impact%)) |
+| Loaded MPG | `Empty MPG / (1 + weightImpact%/100 × cargo lbs / 1000)` — default 2.5% per 1,000 lbs (RAM 3500 + gooseneck, approximate) |
+| Gallons | `Loaded miles / Loaded MPG + Deadhead miles / Empty MPG` (or manual override) |
+| Effective MPG | `Total miles / Gallons` |
 | Fuel cost | `Gallons × Diesel price` — all gallons burned; starting fuel only changes *fuel to buy* |
 | DEF | `Gallons × DEF% × DEF price` |
 | Maintenance / tire / trailer reserves | `Total miles × $/mile` each |

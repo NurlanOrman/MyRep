@@ -10,6 +10,7 @@ import {
   scoreLabel,
   totalMiles,
   tripLengthPoints,
+  weightAdjustedMpg,
 } from '../calculate';
 import { ceilTo, r2 } from '../math';
 import { compareScenario } from '../scenario';
@@ -395,5 +396,37 @@ describe('math helpers', () => {
     expect(ceilTo(2843, 25)).toBe(2850);
     expect(ceilTo(2850, 25)).toBe(2850);
     expect(ceilTo(2850.01, 25)).toBe(2875);
+  });
+});
+
+describe('fuel by cargo weight', () => {
+  it('weightAdjustedMpg: +2.5% fuel per 1,000 lbs', () => {
+    expect(weightAdjustedMpg(12, 0, 2.5)).toBe(12);
+    // 16,000 lbs → fuel × 1.40 → 12 / 1.4
+    expect(weightAdjustedMpg(12, 16000, 2.5)).toBeCloseTo(8.571, 3);
+    expect(weightAdjustedMpg(12, 16000, 0)).toBe(12);
+  });
+
+  it('weight 0 leaves fuel unchanged (backward compatible)', () => {
+    const r = calculateLoad(referenceLoad({ weightLbs: 0 }), config);
+    expect(r.fuel.calculatedGallons).toBeCloseTo(100, 10); // 1,000 mi @ 10 MPG
+    expect(r.fuel.weightMpgLossPct).toBe(0);
+  });
+
+  it('heavier cargo burns more fuel on loaded miles only', () => {
+    // 800 loaded @ 10 / 1.25 = 8 MPG → 100 gal; 200 deadhead @ 10 MPG → 20 gal
+    const r = calculateLoad(referenceLoad({ weightLbs: 10000 }), config);
+    expect(r.fuel.loadedMpg).toBeCloseTo(8, 10);
+    expect(r.fuel.emptyMpg).toBe(10);
+    expect(r.fuel.calculatedGallons).toBeCloseTo(120, 10);
+    expect(r.fuel.fuelCost).toBe(480);
+    expect(r.fuel.effectiveMpg).toBeCloseTo(1000 / 120, 10);
+    expect(r.fuel.weightMpgLossPct).toBeCloseTo(20, 10);
+  });
+
+  it('gallons override still wins', () => {
+    const base = referenceLoad({ weightLbs: 10000 });
+    const r = calculateLoad({ ...base, fuel: { ...base.fuel, gallonsOverride: 90 } }, config);
+    expect(r.fuel.gallons).toBe(90);
   });
 });

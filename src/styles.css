@@ -1735,3 +1735,144 @@ input[type='range'] {
     padding-bottom: 14px;
   }
 }
+
+/* soft validation */
+.field-warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+.field.has-warning .field-box {
+  border-color: var(--warn);
+}
+.shortcut-tip {
+  font-size: 12px;
+  margin: 0;
+  text-align: center;
+}
+@media (max-width: 899px) {
+  .shortcut-tip {
+    display: none;
+  }
+}
+/* mobile verdict strip is a button now */
+button.mobile-verdict {
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+button.mobile-verdict .mv-decision {
+  white-space: nowrap;
+}
+.decision-check {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--warn);
+}
+
+/* quick cargo weight + big touch chips */
+.weight-quick {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+@media (min-width: 640px) {
+  .weight-quick {
+    grid-column: span 2;
+  }
+}
+.big-chips {
+  margin-top: 2px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.big-chips .chip {
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 700;
+  border-style: solid;
+  touch-action: manipulation;
+}
+.chip.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* header actions */
+.head-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* big view (glance) */
+.glance {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  background: var(--tone-bg, var(--surface));
+  color: var(--text);
+  text-align: center;
+  overflow-y: auto;
+}
+.glance-decision {
+  font-size: clamp(56px, 18vw, 120px);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--tone, var(--text));
+}
+.glance-headline {
+  font-size: 20px;
+  font-weight: 700;
+}
+.glance-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  max-width: 640px;
+  width: 100%;
+  margin: 0 auto;
+}
+.glance-grid > div {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.glance-grid span {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: var(--text-3);
+}
+.glance-grid strong {
+  font-size: clamp(30px, 9vw, 48px);
+  font-weight: 850;
+}
+.glance-close {
+  appearance: none;
+  align-self: center;
+  width: min(640px, 100%);
+  min-height: 64px;
+  border-radius: 16px;
+  border: 0;
+  background: var(--text);
+  color: var(--surface);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 800;
+  cursor: pointer;
+}

@@ -12,6 +12,14 @@ import type {
  * There are no other hidden coefficients in the engine.
  */
 
+/**
+ * Rough fuel penalty for cargo weight on a 3/4–1 ton diesel pickup pulling a
+ * gooseneck/flatbed (e.g. RAM 3500 6.7 Cummins): about +2.5% fuel per 1,000 lbs.
+ * Hotshot drivers typically report ~11–12 MPG with an empty 40' gooseneck and
+ * ~8.5–9 MPG at 15–16k lbs, which this reproduces. Approximate, editable per load.
+ */
+export const DEFAULT_WEIGHT_IMPACT_PCT_PER_1000_LBS = 2.5;
+
 export const DEFAULT_PROFILE: EquipmentProfile = {
   id: 'profile-default',
   name: 'RAM 3500 DRW + 40’ Gooseneck',
@@ -34,7 +42,7 @@ export const DEFAULT_PROFILE: EquipmentProfile = {
     gvwr: 24000,
     emptyWeight: 7500,
     typicalPayload: 16500,
-    mpgImpactPct: 30,
+    mpgImpactPct: 15, // empty 40' gooseneck; cargo weight is modelled per load
     monthlyPayment: 450,
     monthlyInsurance: 50,
     maintenancePerMile: 0.03,
@@ -258,6 +266,7 @@ export function createLoad(settings: Settings, profile: EquipmentProfile): LoadI
       dieselPrice: settings.dieselPrice,
       mpg: Math.round(profileLoadedMpg(profile) * 100) / 100,
       mpgAdjustmentPct: 0,
+      weightImpactPctPer1000Lbs: DEFAULT_WEIGHT_IMPACT_PCT_PER_1000_LBS,
       gallonsOverride: null,
       startingFuel: 0,
       tankGallons: profile.truck.tankGallons,
